@@ -118,9 +118,24 @@ def main() -> None:
 
 
 def _clock_in_current_shift(db, shifts: list[Shift], now: datetime) -> None:
-    """Makes the live board interesting: whoever works right now is clocked in,
-    the first one is on break if a break is planned now, and the last one is late."""
+    """Makes the live board interesting: earlier shifts today are worked, whoever works
+    right now is clocked in (on break if one is planned now), and the last one is late."""
     tz = now.tzinfo
+    # Shifts that already ended today: everyone came and left on time.
+    for shift in [s for s in shifts if s.date == now.date() and s.end_time <= now.time()]:
+        for i, a in enumerate(shift.assignments):
+            start = datetime.combine(shift.date, shift.start_time, tzinfo=tz) + timedelta(minutes=1 + i)
+            end = datetime.combine(shift.date, shift.end_time, tzinfo=tz) + timedelta(minutes=2)
+            entry = TimeEntry(user_id=a.user_id, clock_in=start.astimezone(timezone.utc),
+                              clock_out=end.astimezone(timezone.utc))
+            db.add(entry)
+            db.flush()
+            for b in a.breaks:
+                db.add(BreakEntry(
+                    time_entry_id=entry.id,
+                    start=datetime.combine(shift.date, b.start_time, tzinfo=tz).astimezone(timezone.utc),
+                    end=datetime.combine(shift.date, b.end_time, tzinfo=tz).astimezone(timezone.utc),
+                ))
     running = [s for s in shifts if s.date == now.date() and s.start_time <= now.time() < s.end_time]
     people = [(s, a) for s in running for a in s.assignments]
     for i, (shift, a) in enumerate(people):

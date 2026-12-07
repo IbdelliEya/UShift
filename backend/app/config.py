@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     access_token_minutes: int = 60
     cors_origins: str = "http://localhost:5173"
     environment: str = "development"
+    # Shift times are local times of the business; used for the live "Today" board.
+    timezone: str = "Africa/Tunis"
 
     @field_validator("database_url")
     @classmethod

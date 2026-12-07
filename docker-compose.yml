@@ -19,6 +19,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:-change-me-in-production-please-0123456789}
       CORS_ORIGINS: http://localhost:8080
       ENVIRONMENT: development
+      TIMEZONE: Africa/Tunis
     depends_on:
       db:
         condition: service_healthy

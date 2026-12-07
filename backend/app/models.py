@@ -1,5 +1,5 @@
 import enum
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 from sqlalchemy import Date, DateTime, Enum, ForeignKey, Integer, String, Text, Time, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -83,6 +83,28 @@ class ShiftAssignment(Base):
 
     shift: Mapped[Shift] = relationship(back_populates="assignments")
     user: Mapped[User] = relationship()
+    breaks: Mapped[list["ShiftBreak"]] = relationship(
+        back_populates="assignment", cascade="all, delete-orphan", order_by="ShiftBreak.start_time"
+    )
+
+
+class BreakKind(str, enum.Enum):
+    short = "break"
+    lunch = "lunch"
+
+
+class ShiftBreak(Base):
+    """A planned break or lunch inside one person's shift."""
+
+    __tablename__ = "shift_breaks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("shift_assignments.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[BreakKind] = mapped_column(Enum(BreakKind, name="break_kind"))
+    start_time: Mapped[time] = mapped_column(Time)
+    end_time: Mapped[time] = mapped_column(Time)
+
+    assignment: Mapped[ShiftAssignment] = relationship(back_populates="breaks")
 
 
 class TimeEntry(Base):
@@ -94,6 +116,30 @@ class TimeEntry(Base):
     clock_out: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     user: Mapped[User] = relationship()
+    breaks: Mapped[list["BreakEntry"]] = relationship(
+        back_populates="entry", cascade="all, delete-orphan", order_by="BreakEntry.start"
+    )
+
+    def break_time(self, until: datetime | None = None) -> timedelta:
+        now = until or utcnow()
+        return sum(((b.end or now) - b.start for b in self.breaks), timedelta())
+
+    @property
+    def break_minutes(self) -> int:
+        return int(self.break_time() / timedelta(minutes=1))
+
+
+class BreakEntry(Base):
+    """A break actually taken while clocked in."""
+
+    __tablename__ = "break_entries"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    time_entry_id: Mapped[int] = mapped_column(ForeignKey("time_entries.id", ondelete="CASCADE"), index=True)
+    start: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    entry: Mapped[TimeEntry] = relationship(back_populates="breaks")
 
 
 class ChatMessage(Base):

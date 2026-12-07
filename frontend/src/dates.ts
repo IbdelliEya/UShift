@@ -47,3 +47,22 @@ export function formatDateTime(iso: string): string {
     minute: '2-digit',
   })
 }
+
+/** "HH:MM[:SS]" -> minutes since midnight. */
+export function toMinutes(t: string): number {
+  const [h, m] = t.split(':').map(Number)
+  return h * 60 + m
+}
+
+export function fromMinutes(minutes: number): string {
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+}
+
+export function hoursBetween(start: string, end: string): number {
+  return (toMinutes(end) - toMinutes(start)) / 60
+}
+
+export function sinceText(iso: string, nowMs = Date.now()): string {
+  const minutes = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 60000))
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`
+}

@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .database import Base, engine
-from .routers import auth, availability, chat, scheduling, shifts, team, timeclock
+from .routers import auth, availability, chat, scheduling, shifts, team, timeclock, today
 
 settings = get_settings()
 
@@ -48,7 +48,10 @@ async def security_headers(request: Request, call_next):
     return response
 
 
-for router in (auth.router, team.router, availability.router, shifts.router, scheduling.router, timeclock.router, chat.router):
+for router in (
+    auth.router, team.router, availability.router, shifts.router, shifts.breaks_router,
+    scheduling.router, timeclock.router, today.router, chat.router,
+):
     app.include_router(router)
 
 

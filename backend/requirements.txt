@@ -7,3 +7,4 @@ bcrypt==5.1.0
 ortools==9.15.6755
 pydantic-settings==2.16.4
 email-validator==2.4.0
+tzdata==2026.6

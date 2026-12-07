@@ -101,11 +101,34 @@ class ShiftIn(BaseModel):
         return self
 
 
+class BreakOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    kind: str
+    start_time: time
+    end_time: time
+
+
+class BreakMove(BaseModel):
+    start_time: time
+
+
 class AssignedUser(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
+    breaks: list[BreakOut] = []
+
+
+class Candidate(BaseModel):
+    user_id: int
+    name: str
+    eligible: bool
+    reason: str
+    week_hours: float
+    max_hours: int
 
 
 class ShiftOut(BaseModel):
@@ -155,12 +178,44 @@ class TimeEntryOut(BaseModel):
     user_id: int
     clock_in: datetime
     clock_out: datetime | None
+    break_minutes: int = 0
 
 
 class MyTimeOut(BaseModel):
     open_entry: TimeEntryOut | None
+    on_break_since: datetime | None = None
     entries: list[TimeEntryOut]
     hours_this_week: float
+
+
+# ---------- today board ----------
+class TodayRow(BaseModel):
+    user_id: int
+    name: str
+    shift_id: int | None
+    shift_title: str | None
+    start_time: time | None
+    end_time: time | None
+    breaks: list[BreakOut] = []
+    status: str  # upcoming, due, late, working, on_break, done, missed, unscheduled
+    clocked_in_at: datetime | None = None
+    on_break_since: datetime | None = None
+
+
+class ActiveShift(BaseModel):
+    shift_id: int
+    title: str
+    start_time: time
+    end_time: time
+    required: int
+    present: int
+
+
+class TodayOut(BaseModel):
+    date: date
+    now: time
+    rows: list[TodayRow]
+    active_shifts: list[ActiveShift]
 
 
 class TeamHoursRow(BaseModel):
@@ -168,6 +223,7 @@ class TeamHoursRow(BaseModel):
     name: str
     hours: float
     clocked_in: bool
+    on_break: bool = False
 
 
 # ---------- chat ----------

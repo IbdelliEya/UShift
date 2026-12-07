@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
+from ..breaks import replan_day
 from ..database import get_db
 from ..deps import require_manager
 from ..models import Role, Shift, ShiftAssignment, User
@@ -70,4 +73,7 @@ def apply(data: ScheduleApply, manager: User = Depends(require_manager), db: Ses
     if week_shift_ids:
         db.execute(delete(ShiftAssignment).where(ShiftAssignment.shift_id.in_(week_shift_ids)))
     db.add_all(ShiftAssignment(shift_id=s, user_id=u) for s, u in pairs)
+    db.flush()
+    for offset in range(7):
+        replan_day(db, manager.business_id, monday + timedelta(days=offset))
     db.commit()

@@ -64,7 +64,7 @@ export default function ChatPage({ user }: { user: User }) {
         <h2>Team chat</h2>
         <span className={`dot ${status === 'online' ? 'on' : ''}`}>{status}</span>
       </div>
-      <div className="messages">
+      <div className="messages" role="log" aria-live="polite" aria-label="Messages">
         {messages.length === 0 && <p className="muted center">No messages yet. Say hello to your team!</p>}
         {messages.map((m) => (
           <div key={m.id} className={m.user_id === user.id ? 'msg mine' : 'msg'}>
@@ -82,6 +82,7 @@ export default function ChatPage({ user }: { user: User }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={status === 'online' ? 'Write a message…' : 'Connecting…'}
+          aria-label="Message"
           maxLength={1000}
           disabled={status !== 'online'}
         />

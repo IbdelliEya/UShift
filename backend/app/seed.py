@@ -2,13 +2,24 @@
 
 Run:  python -m app.seed          (Docker: docker compose exec backend python -m app.seed)
 Running it again does nothing if the demo manager already exists.
+
+What you get:
+  * Café Jasmin, managed by Eya Ibdelli, with 6 employees and their availability;
+  * Morning and Evening shifts for this week (already scheduled, with breaks and lunches)
+    and for next week (empty, to try the auto-scheduler);
+  * if a shift is running right now, people are clocked in: one is on break, one is late.
 """
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 from sqlalchemy import select
 
+from .breaks import replan_day
 from .database import Base, SessionLocal, engine
-from .models import Availability, Business, ChatMessage, Role, Shift, User
+from .models import (
+    Availability, BreakEntry, Business, ChatMessage, Role, Shift, ShiftAssignment, TimeEntry, User,
+)
+from .routers.today import local_now
+from .scheduler import Employee, ShiftSlot, Window, solve
 from .security import hash_password
 
 MANAGER = {"name": "Eya Ibdelli", "email": "eya@shiftsync.tn", "password": "ShiftSync2027"}
@@ -16,15 +27,16 @@ EMPLOYEE_PASSWORD = "Team2027"
 
 # name, email, max hours/week, {weekday: (start, end)}
 EMPLOYEES = [
-    ("Sara Ben Ali", "sara@shiftsync.tn", 30, {d: ("07:00", "15:00") for d in range(0, 6)}),
+    ("Sara Ben Ali", "sara@shiftsync.tn", 35, {d: ("07:00", "16:00") for d in range(0, 6)}),
     ("Omar Trabelsi", "omar@shiftsync.tn", 40, {d: ("12:00", "22:00") for d in range(0, 7)}),
-    ("Lina Haddad", "lina@shiftsync.tn", 24, {d: ("07:00", "22:00") for d in (0, 2, 4, 5)}),
-    ("Youssef Mansour", "youssef@shiftsync.tn", 35, {d: ("07:00", "22:00") for d in (1, 3, 5, 6)}),
-    ("Ines Gharbi", "ines@shiftsync.tn", 20, {d: ("14:00", "22:00") for d in (0, 1, 2, 3, 4)}),
+    ("Lina Haddad", "lina@shiftsync.tn", 32, {d: ("07:00", "22:00") for d in (0, 2, 4, 5, 6)}),
+    ("Youssef Mansour", "youssef@shiftsync.tn", 38, {d: ("07:00", "22:00") for d in (1, 3, 5, 6)}),
+    ("Ines Gharbi", "ines@shiftsync.tn", 24, {d: ("13:00", "22:00") for d in (0, 1, 2, 3, 4)}),
+    ("Amine Jaziri", "amine@shiftsync.tn", 30, {d: ("07:00", "22:00") for d in (0, 1, 2, 3, 6)}),
 ]
 
 SHIFTS = [  # title, start, end, staff needed
-    ("Morning", "08:00", "14:00", 2),
+    ("Morning", "08:00", "15:00", 2),
     ("Evening", "14:00", "21:00", 2),
 ]
 
@@ -45,24 +57,17 @@ def main() -> None:
         db.flush()
 
         manager = User(
-            business_id=business.id,
-            name=MANAGER["name"],
-            email=MANAGER["email"],
-            password_hash=hash_password(MANAGER["password"]),
-            role=Role.manager,
+            business_id=business.id, name=MANAGER["name"], email=MANAGER["email"],
+            password_hash=hash_password(MANAGER["password"]), role=Role.manager,
         )
         db.add(manager)
 
         employee_hash = hash_password(EMPLOYEE_PASSWORD)
-        staff = []
+        staff: list[User] = []
         for name, email, hours, windows in EMPLOYEES:
             user = User(
-                business_id=business.id,
-                name=name,
-                email=email,
-                password_hash=employee_hash,
-                role=Role.employee,
-                max_hours_per_week=hours,
+                business_id=business.id, name=name, email=email, password_hash=employee_hash,
+                role=Role.employee, max_hours_per_week=hours,
             )
             user.availability = [
                 Availability(weekday=d, start_time=t(s), end_time=t(e)) for d, (s, e) in windows.items()
@@ -70,20 +75,39 @@ def main() -> None:
             db.add(user)
             staff.append(user)
 
-        # Shifts for this week and next week, left unassigned so the auto-scheduler can be tried.
-        monday = date.today() - timedelta(days=date.today().weekday())
+        now = local_now()
+        monday = now.date() - timedelta(days=now.weekday())
+        this_week: list[Shift] = []
         for offset in range(14):
             day = monday + timedelta(days=offset)
             for title, start, end, needed in SHIFTS:
-                db.add(Shift(business_id=business.id, title=title, date=day,
-                             start_time=t(start), end_time=t(end), required_staff=needed))
-
+                shift = Shift(business_id=business.id, title=title, date=day,
+                              start_time=t(start), end_time=t(end), required_staff=needed)
+                db.add(shift)
+                if offset < 7:
+                    this_week.append(shift)
         db.flush()
+
+        # Schedule this week with the same solver the app uses, then plan the breaks.
+        result = solve(
+            [ShiftSlot(s.id, s.date, s.start_time, s.end_time, s.required_staff) for s in this_week],
+            [Employee(u.id, u.max_hours_per_week * 60,
+                      [Window(a.weekday, a.start_time, a.end_time) for a in u.availability]) for u in staff],
+        )
+        db.add_all(ShiftAssignment(shift_id=s, user_id=u) for s, u in result.assignments)
+        db.flush()
+        for offset in range(7):
+            replan_day(db, business.id, monday + timedelta(days=offset))
+        db.flush()
+
+        _clock_in_current_shift(db, this_week, now)
+
         db.add_all([
             ChatMessage(business_id=business.id, user_id=manager.id,
-                        content="Welcome to ShiftSync, team! The schedule for this week is coming soon."),
+                        content="Welcome to ShiftSync, team! This week's schedule is up, with your breaks."),
             ChatMessage(business_id=business.id, user_id=staff[0].id,
-                        content="Thanks Eya! I added my availability."),
+                        content="Thanks Eya! Can someone swap Friday morning with me?"),
+            ChatMessage(business_id=business.id, user_id=staff[2].id, content="I can take it 🙂"),
         ])
         db.commit()
 
@@ -91,6 +115,29 @@ def main() -> None:
     print(f"  Manager : {MANAGER['email']} / {MANAGER['password']}")
     for _, email, _, _ in EMPLOYEES:
         print(f"  Employee: {email} / {EMPLOYEE_PASSWORD}")
+
+
+def _clock_in_current_shift(db, shifts: list[Shift], now: datetime) -> None:
+    """Makes the live board interesting: whoever works right now is clocked in,
+    the first one is on break if a break is planned now, and the last one is late."""
+    tz = now.tzinfo
+    running = [s for s in shifts if s.date == now.date() and s.start_time <= now.time() < s.end_time]
+    people = [(s, a) for s in running for a in s.assignments]
+    for i, (shift, a) in enumerate(people):
+        started = datetime.combine(shift.date, shift.start_time, tzinfo=tz)
+        if i == len(people) - 1 and len(people) > 1 and now - started < timedelta(hours=2):
+            continue  # late: not clocked in yet
+        entry = TimeEntry(user_id=a.user_id, clock_in=(started + timedelta(minutes=2 + i)).astimezone(timezone.utc))
+        db.add(entry)
+        db.flush()
+        for b in a.breaks:
+            b_start = datetime.combine(shift.date, b.start_time, tzinfo=tz)
+            b_end = datetime.combine(shift.date, b.end_time, tzinfo=tz)
+            if b_end <= now:
+                db.add(BreakEntry(time_entry_id=entry.id, start=b_start.astimezone(timezone.utc),
+                                  end=b_end.astimezone(timezone.utc)))
+            elif b_start <= now:
+                db.add(BreakEntry(time_entry_id=entry.id, start=b_start.astimezone(timezone.utc)))
 
 
 if __name__ == "__main__":

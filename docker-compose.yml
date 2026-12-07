@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shiftsync
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shiftsync}
+      POSTGRES_DB: shiftsync
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shiftsync"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://shiftsync:${POSTGRES_PASSWORD:-shiftsync}@db:5432/shiftsync
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production-please-0123456789}
+      CORS_ORIGINS: http://localhost:8080
+      ENVIRONMENT: development
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

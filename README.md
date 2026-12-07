@@ -49,7 +49,13 @@ frontend (React)  ──HTTP / WebSocket──▶  backend (FastAPI)  ──▶ 
 docker compose up --build
 ```
 
-Open <http://localhost:8080> and create your business.
+Open <http://localhost:8080> and create your business, or load the demo team:
+
+```bash
+docker compose exec backend python -m app.seed
+```
+
+Demo logins: manager `eya@shiftsync.tn` / `ShiftSync2027`, employees `sara@`, `omar@`, `lina@`, `youssef@`, `ines@shiftsync.tn` / `Team2027`.
 
 ### Without Docker
 

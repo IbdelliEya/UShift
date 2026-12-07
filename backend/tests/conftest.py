@@ -1,7 +1,7 @@
 import os
 
 os.environ.setdefault(
-    "DATABASE_URL", "postgresql+psycopg://shiftsync:shiftsync@localhost:5432/shiftsync_test"
+    "DATABASE_URL", "postgresql+psycopg://ushift:ushift@localhost:5432/ushift_test"
 )
 os.environ.setdefault("SECRET_KEY", "test-secret-key-that-is-long-enough-1234567890")
 os.environ.setdefault("CORS_ORIGINS", "http://localhost:5173")

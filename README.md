@@ -1,4 +1,4 @@
-# ShiftSync
+# UShift
 
 **A simple workforce management platform for small teams** (cafés, shops, call centers). Plan the week in one click, give everyone fair breaks and lunches automatically, see who is working right now, and find cover in seconds when a spot is empty.
 
@@ -10,7 +10,7 @@
 |---|---|
 | 🧠 **AI-powered scheduling** | The week is built by a **constraint-optimization engine** (Google OR-Tools CP-SAT), the same family of AI techniques used for airline crews and hospital rosters. It weighs every possible assignment against hard rules (availability, weekly hour limits, no double-booking) and goals (fill every spot, spread hours fairly) and finds the best plan in under a second. |
 | ☕ **Intelligent break planning** | Breaks and lunches are placed automatically from each shift's length and **staggered across the team**, so the floor is never left empty and nobody gets two breaks back to back. |
-| 🎯 **Explainable cover recommendations** | When a spot is open, ShiftSync ranks who should take it and explains every "no" in plain words, so the manager decides in seconds and trusts the result. |
+| 🎯 **Explainable cover recommendations** | When a spot is open, UShift ranks who should take it and explains every "no" in plain words, so the manager decides in seconds and trusts the result. |
 | 🚨 **Live anomaly alerts** | The Today board watches the time clock against the plan and flags late arrivals, breaks running long and understaffed shifts as they happen. |
 
 ## Features
@@ -80,7 +80,7 @@ docker compose exec backend python -m app.seed     # optional demo team
 
 Open <http://localhost:8080>.
 
-Demo logins: manager `eya@shiftsync.tn` / `ShiftSync2027`; employees `sara@`, `omar@`, `lina@`, `youssef@`, `ines@`, `amine@shiftsync.tn` / `Team2027`.
+Demo logins: manager `eya@ushift.tn` / `UShift2027`; employees `sara@`, `omar@`, `lina@`, `youssef@`, `ines@`, `amine@ushift.tn` / `Team2027`.
 This week is already scheduled (with breaks); next week is empty so you can try **Auto-schedule**. If a shift is running when you load the demo, people are already clocked in.
 
 ### Without Docker
@@ -115,8 +115,8 @@ pytest
 1. Push this repository to GitHub.
 2. In Render, choose **New → Blueprint** and select the repository. `render.yaml` creates the database, the API and the web app.
 3. When asked for the values:
-   - `CORS_ORIGINS` → the web app address, e.g. `https://shiftsync-web.onrender.com`
-   - `VITE_API_URL` → the API address, e.g. `https://shiftsync-api.onrender.com`
+   - `CORS_ORIGINS` → the web app address, e.g. `https://ushift-web.onrender.com`
+   - `VITE_API_URL` → the API address, e.g. `https://ushift-api.onrender.com`
 4. Deploy. Render creates a random `SECRET_KEY` for you. `TIMEZONE` defaults to `Africa/Tunis`.
 
 > On the free plan the API sleeps after 15 minutes without traffic, so the first request can take about a minute.

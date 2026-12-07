@@ -18,7 +18,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="ShiftSync API",
+    title="UShift API",
     version="1.0.0",
     lifespan=lifespan,
     # Hide the interactive API docs in production.

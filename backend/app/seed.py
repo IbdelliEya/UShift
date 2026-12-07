@@ -22,17 +22,17 @@ from .routers.today import local_now
 from .scheduler import Employee, ShiftSlot, Window, solve
 from .security import hash_password
 
-MANAGER = {"name": "Eya Ibdelli", "email": "eya@shiftsync.tn", "password": "ShiftSync2027"}
+MANAGER = {"name": "Eya Ibdelli", "email": "eya@ushift.tn", "password": "UShift2027"}
 EMPLOYEE_PASSWORD = "Team2027"
 
 # name, email, max hours/week, {weekday: (start, end)}
 EMPLOYEES = [
-    ("Sara Ben Ali", "sara@shiftsync.tn", 35, {d: ("07:00", "16:00") for d in range(0, 6)}),
-    ("Omar Trabelsi", "omar@shiftsync.tn", 40, {d: ("12:00", "22:00") for d in range(0, 7)}),
-    ("Lina Haddad", "lina@shiftsync.tn", 32, {d: ("07:00", "22:00") for d in (0, 2, 4, 5, 6)}),
-    ("Youssef Mansour", "youssef@shiftsync.tn", 38, {d: ("07:00", "22:00") for d in (1, 3, 5, 6)}),
-    ("Ines Gharbi", "ines@shiftsync.tn", 24, {d: ("13:00", "22:00") for d in (0, 1, 2, 3, 4)}),
-    ("Amine Jaziri", "amine@shiftsync.tn", 30, {d: ("07:00", "22:00") for d in (0, 1, 2, 3, 6)}),
+    ("Sara Ben Ali", "sara@ushift.tn", 35, {d: ("07:00", "16:00") for d in range(0, 6)}),
+    ("Omar Trabelsi", "omar@ushift.tn", 40, {d: ("12:00", "22:00") for d in range(0, 7)}),
+    ("Lina Haddad", "lina@ushift.tn", 32, {d: ("07:00", "22:00") for d in (0, 2, 4, 5, 6)}),
+    ("Youssef Mansour", "youssef@ushift.tn", 38, {d: ("07:00", "22:00") for d in (1, 3, 5, 6)}),
+    ("Ines Gharbi", "ines@ushift.tn", 24, {d: ("13:00", "22:00") for d in (0, 1, 2, 3, 4)}),
+    ("Amine Jaziri", "amine@ushift.tn", 30, {d: ("07:00", "22:00") for d in (0, 1, 2, 3, 6)}),
 ]
 
 SHIFTS = [  # title, start, end, staff needed
@@ -104,7 +104,7 @@ def main() -> None:
 
         db.add_all([
             ChatMessage(business_id=business.id, user_id=manager.id,
-                        content="Welcome to ShiftSync, team! This week's schedule is up, with your breaks."),
+                        content="Welcome to UShift, team! This week's schedule is up, with your breaks."),
             ChatMessage(business_id=business.id, user_id=staff[0].id,
                         content="Thanks Eya! Can someone swap Friday morning with me?"),
             ChatMessage(business_id=business.id, user_id=staff[2].id, content="I can take it 🙂"),

@@ -9,7 +9,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+psycopg://shiftsync:shiftsync@localhost:5432/shiftsync"
+    database_url: str = "postgresql+psycopg://ushift:ushift@localhost:5432/ushift"
     secret_key: str = "change-me-in-production-please-use-a-long-random-string"
     access_token_minutes: int = 60
     cors_origins: str = "http://localhost:5173"

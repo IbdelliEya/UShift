@@ -30,7 +30,7 @@ export default function AuthPage() {
     <div className="auth">
       <div className="auth-intro">
         <img src="/favicon.svg" alt="" width={48} height={48} />
-        <h1>ShiftSync</h1>
+        <h1>UShift</h1>
         <p>Smart shift scheduling for small businesses: plan the week in one click, track hours and keep the team in touch.</p>
       </div>
 

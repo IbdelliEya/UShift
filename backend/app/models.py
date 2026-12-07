@@ -17,7 +17,7 @@ class Role(str, enum.Enum):
 
 
 class Business(Base):
-    """A company using ShiftSync. Every other record belongs to exactly one business."""
+    """A company using UShift. Every other record belongs to exactly one business."""
 
     __tablename__ = "businesses"
 

@@ -45,7 +45,7 @@ export default function App() {
       <aside className="sidebar">
         <div className="brand">
           <img src="/favicon.svg" alt="" width={30} height={30} />
-          <span>ShiftSync</span>
+          <span>UShift</span>
         </div>
         <nav aria-label="Main">
           <ul className="nav">

@@ -1,6 +1,6 @@
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:8000'
 
-const TOKEN_KEY = 'shiftsync_token'
+const TOKEN_KEY = 'ushift_token'
 
 // The token lives in sessionStorage: it is cleared when the browser tab is closed.
 export const tokenStore = {

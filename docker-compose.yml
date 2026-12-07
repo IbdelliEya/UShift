@@ -2,20 +2,20 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: shiftsync
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shiftsync}
-      POSTGRES_DB: shiftsync
+      POSTGRES_USER: ushift
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ushift}
+      POSTGRES_DB: ushift
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U shiftsync"]
+      test: ["CMD-SHELL", "pg_isready -U ushift"]
       interval: 5s
       retries: 10
 
   backend:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg://shiftsync:${POSTGRES_PASSWORD:-shiftsync}@db:5432/shiftsync
+      DATABASE_URL: postgresql+psycopg://ushift:${POSTGRES_PASSWORD:-ushift}@db:5432/ushift
       SECRET_KEY: ${SECRET_KEY:-change-me-in-production-please-0123456789}
       CORS_ORIGINS: http://localhost:8080
       ENVIRONMENT: development

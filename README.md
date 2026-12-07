@@ -4,6 +4,15 @@
 
 ![Live board](docs/screenshots/today.png)
 
+## ✨ Highlights: the smart engine
+
+| | |
+|---|---|
+| 🧠 **AI-powered scheduling** | The week is built by a **constraint-optimization engine** (Google OR-Tools CP-SAT), the same family of AI techniques used for airline crews and hospital rosters. It weighs every possible assignment against hard rules (availability, weekly hour limits, no double-booking) and goals (fill every spot, spread hours fairly) and finds the best plan in under a second. |
+| ☕ **Intelligent break planning** | Breaks and lunches are placed automatically from each shift's length and **staggered across the team**, so the floor is never left empty and nobody gets two breaks back to back. |
+| 🎯 **Explainable cover recommendations** | When a spot is open, ShiftSync ranks who should take it and explains every "no" in plain words, so the manager decides in seconds and trusts the result. |
+| 🚨 **Live anomaly alerts** | The Today board watches the time clock against the plan and flags late arrivals, breaks running long and understaffed shifts as they happen. |
+
 ## Features
 
 ### For managers
@@ -108,16 +117,16 @@ pytest
 3. When asked for the values:
    - `CORS_ORIGINS` → the web app address, e.g. `https://shiftsync-web.onrender.com`
    - `VITE_API_URL` → the API address, e.g. `https://shiftsync-api.onrender.com`
-4. Deploy. `SECRET_KEY` is generated automatically. `TIMEZONE` defaults to `Africa/Tunis`.
+4. Deploy. Render creates a random `SECRET_KEY` for you. `TIMEZONE` defaults to `Africa/Tunis`.
 
 > On the free plan the API sleeps after 15 minutes without traffic, so the first request can take about a minute.
 
 ## Roadmap
 
-- Leave requests and absence reporting
-- Shift swaps between employees
-- HR assistant for company policies
-- Sick-note upload with automatic text extraction
+- 🤖 **HR assistant (RAG):** answers questions about company policies from the business's own documents
+- 📄 **Smart sick notes (OCR):** reads uploaded medical certificates and pre-fills the absence
+- 📈 **Demand forecasting:** suggests how many people each shift needs from past activity
+- Leave requests and shift swaps between employees
 
 ## Author
 
